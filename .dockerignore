@@ -1,0 +1,10 @@
+node_modules
+.git
+.env
+data
+artifacts
+test
+scripts
+npm-debug.log*
+*service-account*.json
+credentials*.json

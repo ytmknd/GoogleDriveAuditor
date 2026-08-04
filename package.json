@@ -1,0 +1,22 @@
+{
+  "name": "google-shared-drive-auditor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Google Workspace shared-drive and user My Drive audit console with delegated access.",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test --experimental-test-isolation=none",
+    "check": "node --check src/server.js && node --check src/app.js && node --check public/app.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "googleapis": "^160.0.0",
+    "helmet": "^8.1.0"
+  }
+}

@@ -1,0 +1,16 @@
+$ErrorActionPreference = 'Stop'
+$env:NODE_ENV = 'development'
+$env:APP_PASSWORD = 'demo-audit-password'
+$env:SESSION_SECRET = 'demo-session-secret-with-at-least-32-characters'
+$env:GOOGLE_DRIVE_PROVIDER = 'mock'
+$env:DEMO_MODE = 'true'
+$env:GOOGLE_IMPERSONATED_ADMIN = 'drive-auditor@example.com'
+$env:PRIMARY_DOMAIN = 'example.com'
+$env:TRUSTED_DOMAINS = 'example.com'
+$env:AUDITABLE_USER_DOMAINS = 'example.com'
+$env:ALLOW_TEMPORARY_MANAGER_ACCESS = 'true'
+$env:TEMPORARY_ACCESS_DEFAULT_MINUTES = '15'
+$env:TEMPORARY_ACCESS_MAX_MINUTES = '60'
+$env:PORT = '3107'
+
+& 'C:\Program Files\nodejs\node.exe' src/server.js

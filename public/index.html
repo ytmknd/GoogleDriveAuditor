@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0d1b2a">
+  <title>Google Drive Auditor</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">メインコンテンツへ移動</a>
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <main id="login-view" class="login-view">
+    <section class="login-visual" aria-label="アプリケーションの概要">
+      <div class="login-visual-inner">
+        <div class="login-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40"><path d="M20 3 34 8v10c0 9-5.8 15.8-14 19C11.8 33.8 6 27 6 18V8l14-5Z"/><path d="m13 20 4.3 4.3L28 13.8"/></svg>
+        </div>
+        <p class="eyebrow light">GOOGLE WORKSPACE GOVERNANCE</p>
+        <h1>見えない共有リスクを、<br>ひとつずつ明らかに。</h1>
+        <p class="login-lead">共有ドライブと指定ユーザーのマイドライブを、証跡を残しながら安全に監査します。</p>
+        <div class="login-feature-list">
+          <div><span class="feature-number">01</span><span>共有ドライブとユーザー所有ファイルの監査</span></div>
+          <div><span class="feature-number">02</span><span>外部共有・公開リンクのリスク検出</span></div>
+          <div><span class="feature-number">03</span><span>本文閲覧を含む操作証跡</span></div>
+        </div>
+      </div>
+      <p class="visual-footnote">ADMINISTRATOR ACCESS · READ WITH INTENT</p>
+    </section>
+
+    <section class="login-panel">
+      <form id="login-form" class="login-card">
+        <div class="mobile-brand">
+          <span class="mini-brand-mark">S</span>
+          <span>Google Drive Auditor</span>
+        </div>
+        <p class="eyebrow">SECURE CONSOLE</p>
+        <h2>監査コンソールへログイン</h2>
+        <p class="form-intro">管理者から発行されたアプリケーションパスワードを入力してください。</p>
+        <label class="field-label" for="password">アプリケーションパスワード</label>
+        <div class="password-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <input id="password" name="password" type="password" autocomplete="current-password" required autofocus placeholder="パスワードを入力">
+          <button id="toggle-password" class="icon-button compact" type="button" aria-label="パスワードを表示">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+          </button>
+        </div>
+        <p id="login-error" class="form-error" role="alert" hidden></p>
+        <button id="login-button" class="button primary full" type="submit">
+          <span>ログイン</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <div class="security-note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v6c0 5.2-3.4 8.3-8 10-4.6-1.7-8-4.8-8-10V6l8-3Z"/><path d="m8.8 12 2.1 2.1 4.6-4.6"/></svg>
+          <span>認証情報と Google API トークンはブラウザへ送信されません。</span>
+        </div>
+      </form>
+      <p class="login-footer">Authorized personnel only · 操作は監査ログに記録されます</p>
+    </section>
+  </main>
+
+  <div id="app-shell" class="app-shell" hidden>
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40"><path d="M20 3 34 8v10c0 9-5.8 15.8-14 19C11.8 33.8 6 27 6 18V8l14-5Z"/><path d="m13 20 4.3 4.3L28 13.8"/></svg>
+        </span>
+        <span><strong>Google Drive</strong><small>Auditor</small></span>
+      </div>
+
+      <nav class="side-nav" aria-label="メインナビゲーション">
+        <p class="nav-label">WORKSPACE</p>
+        <button class="nav-item active" type="button" data-view="audit-view">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>
+          <span>ドライブ監査</span>
+        </button>
+        <button class="nav-item" type="button" data-view="history-view">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+          <span>監査履歴</span>
+        </button>
+        <button class="nav-item" type="button" data-view="events-view">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+          <span>操作証跡</span>
+        </button>
+        <p class="nav-label spaced">HELP</p>
+        <button class="nav-item" type="button" data-view="guide-view">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.4 2.4 0 1 1 3.6 2.1c-.9.5-1.4 1.1-1.4 2.2M12 17h.01"/></svg>
+          <span>設定ガイド</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-status">
+        <div class="status-dot-wrap"><span class="status-dot"></span><span>API 接続</span><strong>正常</strong></div>
+        <p id="sidebar-provider">Google Drive API</p>
+      </div>
+      <p class="sidebar-version">v1.0 · Secure audit console</p>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <button id="mobile-menu" class="icon-button mobile-menu" type="button" aria-label="メニューを開く">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="breadcrumbs"><span>Workspace Governance</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg><strong id="current-section">ドライブ監査</strong></div>
+        <div class="topbar-actions">
+          <div class="admin-chip">
+            <span class="admin-avatar">A</span>
+            <span><small>委任先管理者</small><strong id="admin-email">設定済み</strong></span>
+          </div>
+          <button id="logout-button" class="icon-button" type="button" aria-label="ログアウト">
+            <svg viewBox="0 0 24 24"><path d="M10 4H4v16h6M14 8l4 4-4 4M8 12h10"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content">
+        <section id="audit-view" class="content-view active-view">
+          <div id="audit-start-panel">
+            <div class="page-heading">
+              <div><p class="eyebrow">NEW AUDIT</p><h1>Google Drive を監査</h1><p>共有ドライブ、または指定ユーザーが所有するマイドライブ項目を検査します。</p></div>
+              <div class="heading-badge"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5.2-3.4 8.3-8 10-4.6-1.7-8-4.8-8-10V6l8-3Z"/><path d="m8.8 12 2.1 2.1 4.6-4.6"/></svg><span>Server-side<br><strong>Delegated access</strong></span></div>
+            </div>
+
+            <form id="audit-form" class="card audit-form-card">
+              <div class="card-header compact-header">
+                <div class="step-number">1</div>
+                <div><h2>監査対象</h2><p>共有ドライブか、組織内ユーザーのマイドライブを選択します。</p></div>
+              </div>
+              <div class="target-type-grid" role="radiogroup" aria-label="監査対象の種類">
+                <label class="target-type-card selected" data-target-card="sharedDrive">
+                  <input type="radio" name="sourceType" value="sharedDrive" checked>
+                  <span class="target-type-icon"><svg viewBox="0 0 24 24"><path d="m8 4-5 9 3 5h12l3-5-5-9H8Z"/><path d="m8 4 5 9M21 13H13l-3 5"/></svg></span>
+                  <span><strong>共有ドライブ</strong><small>共有ドライブ ID で指定</small></span>
+                  <span class="radio-mark"></span>
+                </label>
+                <label class="target-type-card" data-target-card="myDrive">
+                  <input type="radio" name="sourceType" value="myDrive">
+                  <span class="target-type-icon user"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+                  <span><strong>ユーザーのマイドライブ</strong><small>対象ユーザーとして読み取り専用で委任</small></span>
+                  <span class="radio-mark"></span>
+                </label>
+              </div>
+              <div id="shared-drive-fields" class="form-section">
+                <label class="field-label" for="drive-id">共有ドライブ ID <span class="required">必須</span></label>
+                <div class="drive-input-wrap">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4-5 9 3 5h12l3-5-5-9H8Z"/><path d="m8 4 5 9M21 13H13l-3 5"/></svg>
+                  <input id="drive-id" name="driveId" type="text" autocomplete="off" spellcheck="false" required placeholder="例: 0AAbCdEfGhIjKlMnP">
+                  <button id="clear-drive-id" class="icon-button compact" type="button" aria-label="入力を消去" hidden>
+                    <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                  </button>
+                </div>
+                <p class="field-help">drive.google.com/drive/folders/<strong>この部分</strong> が共有ドライブ ID です。</p>
+              </div>
+
+              <div id="my-drive-fields" class="form-section" hidden>
+                <label class="field-label" for="user-email">対象ユーザーのメールアドレス <span class="required">必須</span></label>
+                <div class="drive-input-wrap">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                  <input id="user-email" name="userEmail" type="email" autocomplete="off" spellcheck="false" placeholder="例: user@example.com">
+                </div>
+                <p class="field-help">許可ドメイン内の Workspace ユーザーを指定します。対象ユーザー所有のゴミ箱外項目だけを監査します。</p>
+              </div>
+
+              <div id="shared-drive-mode-section">
+              <div class="divider"></div>
+              <div class="card-header compact-header">
+                <div class="step-number">2</div>
+                <div><h2>監査モード</h2><p>必要なカバレッジと変更管理ポリシーに合わせて選択します。</p></div>
+              </div>
+              <div class="mode-grid">
+                <label class="mode-card selected" data-mode-card="standard">
+                  <input type="radio" name="auditMode" value="standard" checked>
+                  <span class="mode-icon standard"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></span>
+                  <span class="mode-copy"><strong>標準監査</strong><small>現在の監査者権限のみを使用</small><span>メタデータ・共有設定・閲覧可能な本文を確認します。</span></span>
+                  <span class="radio-mark"></span>
+                </label>
+                <label id="complete-mode-card" class="mode-card" data-mode-card="complete">
+                  <input type="radio" name="auditMode" value="complete">
+                  <span class="mode-icon complete"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5.2-3.4 8.3-8 10-4.6-1.7-8-4.8-8-10V6l8-3Z"/><path d="m8.8 12 2.1 2.1 4.6-4.6"/></svg></span>
+                  <span class="mode-copy"><span class="recommended">推奨</span><strong>完全監査</strong><small>一時 Manager 権限を使用</small><span>限定アクセス フォルダを含めて網羅的に検査します。</span></span>
+                  <span class="radio-mark"></span>
+                </label>
+              </div>
+
+              <div id="temporary-access-options" class="temporary-options" hidden>
+                <div class="warning-callout">
+                  <svg viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg>
+                  <div><strong>共有ドライブのメンバー権限を一時変更します</strong><p>監査者を Manager へ追加または昇格します。期限・終了・サーバー再起動時に、作成した権限を削除するか以前の役割へ復元します。</p></div>
+                </div>
+                <div class="temporary-controls">
+                  <label for="lease-minutes"><span>アクセス保持時間</span><select id="lease-minutes" name="leaseMinutes"><option value="5">5分</option><option value="15" selected>15分</option><option value="30">30分</option><option value="60">60分</option></select></label>
+                  <label class="check-row"><input id="temporary-ack" type="checkbox"><span class="checkbox-mark"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-8"/></svg></span><span>一時 Manager 権限の付与と自動復元を理解し、変更管理上の承認を得ています。</span></label>
+                </div>
+              </div>
+              </div>
+
+              <div id="my-drive-scope-note" class="scope-callout" hidden>
+                <svg viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5.2-3.4 8.3-8 10-4.6-1.7-8-4.8-8-10V6l8-3Z"/><path d="m8.8 12 2.1 2.1 4.6-4.6"/></svg>
+                <div><strong>マイドライブ監査は読み取り専用です</strong><p>対象ユーザーとして委任し、そのユーザーが所有するファイルとフォルダだけを取得します。共有アイテム、共有ドライブ項目、ゴミ箱は含めません。</p></div>
+              </div>
+
+              <div class="form-actions">
+                <p><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>監査結果はメモリ上にのみ保持され、一定時間後に破棄されます。</p>
+                <button id="start-audit-button" class="button primary large" type="submit"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4M11 8v6M8 11h6"/></svg><span>監査を開始</span></button>
+              </div>
+            </form>
+
+            <section class="recent-section">
+              <div class="section-heading"><div><h2>最近の監査</h2><p>このサーバープロセスで実行した監査です。</p></div><button class="text-button" type="button" data-view-link="history-view">すべて表示 <span>→</span></button></div>
+              <div id="recent-audits" class="recent-grid"><div class="empty-inline">まだ監査履歴はありません。</div></div>
+            </section>
+          </div>
+
+          <div id="audit-progress-panel" class="progress-page" hidden>
+            <div class="progress-card card">
+              <div class="scan-illustration" aria-hidden="true"><span class="scan-ring ring-one"></span><span class="scan-ring ring-two"></span><svg viewBox="0 0 64 64"><path d="M32 6 52 13v15c0 13-8.3 22.6-20 27-11.7-4.4-20-14-20-27V13l20-7Z"/><path d="m23 31 6 6 13-14"/></svg></div>
+              <p class="eyebrow">AUDIT IN PROGRESS</p>
+              <h1 id="progress-title">Google Drive を検査しています</h1>
+              <p id="progress-message">共有ドライブ情報を確認しています</p>
+              <progress id="audit-progress" max="100" value="12">12%</progress>
+              <div class="progress-stages"><span class="active" data-stage="drive">ドライブ確認</span><span data-stage="permissions">権限確認</span><span data-stage="files">ファイル検査</span><span data-stage="complete">レポート生成</span></div>
+              <p class="progress-note">画面を閉じてもサーバー上の処理は継続します。</p>
+            </div>
+          </div>
+
+          <div id="audit-error-panel" class="error-page" hidden>
+            <div class="card error-card"><span class="error-icon"><svg viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg></span><p class="eyebrow">AUDIT STOPPED</p><h1>監査を完了できませんでした</h1><p id="audit-error-message"></p><p id="audit-error-code" class="error-code"></p><div class="error-actions"><button id="retry-audit" class="button primary" type="button">入力画面へ戻る</button><button class="button secondary" type="button" data-view-link="guide-view">設定ガイドを確認</button></div></div>
+          </div>
+
+          <div id="audit-result-panel" hidden>
+            <div class="result-heading">
+              <div class="result-title-row"><button id="back-to-new-audit" class="back-button" type="button" aria-label="新しい監査へ戻る"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div><p class="eyebrow">AUDIT REPORT</p><h1 id="result-drive-name">共有ドライブ</h1><p><span id="result-drive-id"></span><span class="dot-separator">·</span><span id="result-generated-at"></span></p></div></div>
+              <div class="result-actions"><a id="export-json" class="button secondary" href="#"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>JSON</a><a id="export-csv" class="button secondary" href="#"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>CSV</a><button id="new-audit-button" class="button primary" type="button">新しい監査</button></div>
+            </div>
+
+            <div id="lease-banner" class="lease-banner" hidden>
+              <div class="lease-banner-icon"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5.2-3.4 8.3-8 10-4.6-1.7-8-4.8-8-10V6l8-3Z"/><path d="M9 12h6M12 9v6"/></svg></div>
+              <div><strong>一時 Manager アクセスが有効です</strong><p>本文確認が完了したら、期限を待たずに解除してください。</p></div>
+              <div class="lease-time"><small>残り時間</small><strong id="lease-countdown">--:--</strong></div>
+              <button id="revoke-access" class="button danger-outline" type="button">今すぐ解除</button>
+            </div>
+
+            <div class="summary-grid">
+              <article class="score-card card">
+                <div class="score-ring-wrap">
+                  <svg class="score-ring" viewBox="0 0 120 120" aria-label="セキュリティスコア"><circle class="score-ring-track" cx="60" cy="60" r="48"/><circle id="score-ring-value" class="score-ring-value" cx="60" cy="60" r="48" transform="rotate(-90 60 60)"/></svg>
+                  <div class="score-value"><strong id="risk-score">--</strong><span>/ 100</span></div>
+                </div>
+                <div><p class="metric-label">セキュリティスコア</p><h3 id="risk-grade-label">評価中</h3><p>検出された共有リスクから算出</p></div>
+              </article>
+              <article class="metric-card card"><span class="metric-icon blue"><svg viewBox="0 0 24 24"><path d="M4 6h6l2 2h8v11H4z"/></svg></span><div><p class="metric-label">監査アイテム</p><strong id="metric-items">--</strong><small id="metric-file-folder">--</small></div></article>
+              <article class="metric-card card"><span class="metric-icon red"><svg viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg></span><div><p class="metric-label">重大・高リスク</p><strong id="metric-high-risk">--</strong><small>優先確認が必要</small></div></article>
+              <article class="metric-card card"><span class="metric-icon amber"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 20v-2a5 5 0 0 1 10 0v2M14 20v-1.5a3.5 3.5 0 0 1 7 0V20"/></svg></span><div><p id="metric-external-label" class="metric-label">外部メンバー</p><strong id="metric-external">--</strong><small id="metric-managers">--</small></div></article>
+            </div>
+
+            <div id="coverage-strip" class="coverage-strip"><span class="coverage-icon"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5.2-3.4 8.3-8 10-4.6-1.7-8-4.8-8-10V6l8-3Z"/><path d="m8.8 12 2.1 2.1 4.6-4.6"/></svg></span><div><strong id="coverage-title">カバレッジ確認中</strong><p id="coverage-note"></p></div><span id="coverage-badge" class="badge">--</span></div>
+
+            <div class="result-tabs" role="tablist" aria-label="監査結果の表示">
+              <button class="result-tab active" type="button" data-result-tab="overview-panel">概要</button>
+              <button class="result-tab" type="button" data-result-tab="files-panel">ファイル一覧 <span id="tab-file-count">0</span></button>
+              <button class="result-tab" type="button" data-result-tab="members-panel"><span id="members-tab-label">メンバーと設定</span> <span id="tab-member-count">0</span></button>
+            </div>
+
+            <section id="overview-panel" class="result-tab-panel active">
+              <div class="overview-layout">
+                <div class="card findings-card"><div class="card-header"><div><h2>検出事項</h2><p>重要度の高い順に表示しています。</p></div><span id="finding-count" class="count-badge">0</span></div><div id="findings-list" class="findings-list"></div></div>
+                <div class="overview-side">
+                  <div class="card exposure-card"><div class="card-header"><div><h2>公開範囲</h2><p>ファイル・フォルダ単位</p></div></div><div id="exposure-chart" class="exposure-list"></div></div>
+                  <div class="card audit-meta-card"><div class="card-header"><div><h2>監査情報</h2></div></div><dl id="audit-meta"></dl></div>
+                </div>
+              </div>
+            </section>
+
+            <section id="files-panel" class="result-tab-panel" hidden>
+              <div class="card files-card">
+                <div class="files-toolbar">
+                  <div class="table-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="file-search" type="search" placeholder="名前・パス・MIME タイプを検索"></div>
+                  <select id="category-filter" aria-label="ファイル分類"><option value="all">すべての形式</option><option value="folder">フォルダ</option><option value="document">ドキュメント</option><option value="spreadsheet">スプレッドシート</option><option value="presentation">プレゼンテーション</option><option value="pdf">PDF</option><option value="image">画像</option><option value="archive">アーカイブ</option><option value="other">その他</option></select>
+                  <select id="risk-filter" aria-label="リスク"><option value="all">すべてのリスク</option><option value="critical">重大</option><option value="high">高</option><option value="medium">中</option><option value="low">低</option><option value="none">検出なし</option></select>
+                  <select id="exposure-filter" aria-label="公開範囲"><option value="all">すべての公開範囲</option><option value="public">一般公開</option><option value="external">外部共有</option><option value="domain">ドメイン</option><option value="restricted">制限付き</option></select>
+                  <select id="sort-files" aria-label="並び順"><option value="risk">リスク順</option><option value="modified">更新日時順</option><option value="name">名前順</option><option value="size">サイズ順</option></select>
+                </div>
+                <div class="table-wrap"><table class="data-table file-table"><thead><tr><th>名前 / パス</th><th>公開範囲</th><th>リスク</th><th>更新日時</th><th class="right">サイズ</th><th><span class="sr-only">操作</span></th></tr></thead><tbody id="files-body"></tbody></table></div>
+                <div id="files-empty" class="table-empty" hidden><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><strong>条件に一致する項目はありません</strong><span>検索またはフィルターを変更してください。</span></div>
+                <div class="pagination"><p id="files-range">0件</p><div><button id="previous-page" class="icon-button" type="button" aria-label="前のページ"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><span id="page-label">1 / 1</span><button id="next-page" class="icon-button" type="button" aria-label="次のページ"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
+              </div>
+            </section>
+
+            <section id="members-panel" class="result-tab-panel" hidden>
+              <div class="members-layout">
+                <div class="card members-card"><div class="card-header"><div><h2 id="members-heading">共有ドライブ メンバー</h2><p id="members-description">ルートに設定された権限です。</p></div><span id="member-count" class="count-badge">0</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>対象</th><th>種類</th><th>役割</th><th>状態</th></tr></thead><tbody id="members-body"></tbody></table><div id="members-empty" class="empty-table" hidden>共有先はありません。</div></div></div>
+                <div class="card restrictions-card"><div class="card-header"><div><h2 id="restrictions-heading">ドライブ制限</h2><p id="restrictions-description">現在のポリシー設定</p></div></div><div id="restrictions-list" class="settings-list"></div></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="history-view" class="content-view" hidden>
+          <div class="page-heading simple"><div><p class="eyebrow">AUDIT HISTORY</p><h1>監査履歴</h1><p>結果はサーバーのメモリ上に一定時間だけ保持されます。</p></div><button class="button primary" type="button" data-view-link="audit-view">新しい監査</button></div>
+          <div class="card"><div class="table-wrap"><table class="data-table history-table"><thead><tr><th>実行日時</th><th>監査対象</th><th>ステータス</th><th>アイテム</th><th>スコア</th><th></th></tr></thead><tbody id="history-body"></tbody></table></div><div id="history-empty" class="table-empty" hidden><strong>監査履歴はありません</strong><span>最初のドライブ監査を開始してください。</span></div></div>
+        </section>
+
+        <section id="events-view" class="content-view" hidden>
+          <div class="page-heading simple"><div><p class="eyebrow">ACTIVITY TRAIL</p><h1>操作証跡</h1><p>本文の閲覧、レポート出力、一時権限の変更を追跡します。</p></div><button id="refresh-events" class="button secondary" type="button"><svg viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M6.1 9A7 7 0 0 1 18 6l2 5M17.9 15A7 7 0 0 1 6 18l-2-5"/></svg>更新</button></div>
+          <div class="card events-card"><div class="event-legend"><span><i class="legend-dot access"></i>アクセス</span><span><i class="legend-dot content"></i>本文操作</span><span><i class="legend-dot report"></i>レポート</span><span><i class="legend-dot failure"></i>失敗</span></div><div id="events-list" class="events-list"></div><div id="events-empty" class="table-empty" hidden><strong>操作証跡はありません</strong></div></div>
+        </section>
+
+        <section id="guide-view" class="content-view" hidden>
+          <div class="page-heading simple"><div><p class="eyebrow">SETUP GUIDE</p><h1>Google Workspace 設定ガイド</h1><p>ドメイン全体の委任を安全に構成するための確認項目です。</p></div></div>
+          <div class="guide-layout">
+            <div class="guide-main">
+              <article class="card guide-card"><span class="guide-step">1</span><div><h2>Google Cloud プロジェクト</h2><p>Google Drive API を有効化し、監査専用のサービスアカウントを作成します。サービスアカウントで「ドメイン全体の委任」を有効にし、数値の OAuth クライアント ID を控えます。</p></div></article>
+              <article class="card guide-card"><span class="guide-step">2</span><div><h2>管理コンソールで委任</h2><p>セキュリティ → アクセスとデータ管理 → API の制御 → ドメイン全体の委任でクライアント ID を追加します。</p><code id="guide-scopes">https://www.googleapis.com/auth/drive.readonly</code></div></article>
+              <article class="card guide-card"><span class="guide-step">3</span><div><h2>専用管理者を用意</h2><p>「ドライブとドキュメント」管理者権限を持つ専用ユーザーを作成し、<code>GOOGLE_IMPERSONATED_ADMIN</code> に設定します。日常利用の特権管理者は使用しないことを推奨します。</p></div></article>
+              <article class="card guide-card"><span class="guide-step">4</span><div><h2>一時 Manager アクセス</h2><p>完全監査が必要な場合だけ <code>ALLOW_TEMPORARY_MANAGER_ACCESS=true</code> を設定します。この場合は full Drive スコープを委任し、変更管理・台帳バックアップ・解除失敗アラートを運用に組み込んでください。</p></div></article>
+              <article class="card guide-card"><span class="guide-step">5</span><div><h2>マイドライブ監査</h2><p><code>AUDITABLE_USER_DOMAINS</code> に許可ドメインを設定します。対象ユーザーとして読み取り専用で委任し、ユーザー所有の項目だけを監査します。</p></div></article>
+            </div>
+            <aside class="guide-side">
+              <div class="card config-card"><div class="card-header"><div><h2>現在の構成</h2></div></div><dl><div><dt>プロバイダー</dt><dd id="guide-provider">--</dd></div><div><dt>プライマリドメイン</dt><dd id="guide-domain">--</dd></div><div><dt>ユーザー監査ドメイン</dt><dd id="guide-user-domains">--</dd></div><div><dt>一時 Manager</dt><dd id="guide-temp-access">--</dd></div><div><dt>最大監査件数</dt><dd id="guide-max-files">--</dd></div><div><dt>本文プレビュー上限</dt><dd id="guide-preview-limit">--</dd></div></dl></div>
+              <div class="guide-warning"><svg viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg><div><strong>重要</strong><p>ドメイン全体の委任は強力です。専用プロジェクト、最小スコープ、鍵のローテーション、アプリ前段の SSO/IAP を利用してください。</p></div></div>
+            </aside>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="file-drawer" class="file-drawer" aria-labelledby="drawer-title" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-file-title"><span id="drawer-file-icon" class="file-icon large"></span><div><p id="drawer-path"></p><h2 id="drawer-title">ファイル詳細</h2></div></div>
+      <button id="close-drawer" class="icon-button" type="button" aria-label="詳細を閉じる"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div id="drawer-badges" class="drawer-badges"></div>
+    <div class="drawer-tabs" role="tablist"><button class="drawer-tab active" type="button" data-drawer-tab="drawer-overview">概要</button><button class="drawer-tab" type="button" data-drawer-tab="drawer-content">本文</button><button class="drawer-tab" type="button" data-drawer-tab="drawer-permissions">共有権限</button></div>
+    <div class="drawer-body">
+      <section id="drawer-overview" class="drawer-panel active"><div id="drawer-risk" class="drawer-risk"></div><dl id="drawer-metadata" class="metadata-grid"></dl><div class="hash-box"><span>SHA-256 / MD5</span><code id="drawer-hash">ハッシュ値なし</code></div></section>
+      <section id="drawer-content" class="drawer-panel" hidden><div id="preview-gate" class="preview-gate"><span class="preview-icon"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></span><h3>ファイル本文を確認</h3><p>本文の取得操作は監査ログに記録されます。業務上必要な場合だけ読み込んでください。</p><button id="load-preview" class="button primary" type="button">本文を読み込む</button></div><div id="preview-loading" class="preview-loading" hidden><span class="spinner"></span><p>安全な形式へ変換しています…</p></div><div id="preview-result" class="preview-result" hidden></div><div class="download-row"><a id="download-file" class="button secondary full" href="#"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>ファイルをダウンロード</a><p>サーバー設定のサイズ上限と Drive のダウンロード制限が適用されます。</p></div></section>
+      <section id="drawer-permissions" class="drawer-panel" hidden><div id="drawer-permission-list" class="permission-list"></div></section>
+    </div>
+  </aside>
+</body>
+</html>

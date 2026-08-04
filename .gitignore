@@ -1,0 +1,15 @@
+node_modules/
+.env
+data/*.json
+data/*.ndjson
+data/*.tmp
+coverage/
+npm-debug.log*
+__pycache__/
+*.pyc
+*.pem
+*service-account*.json
+credentials*.json
+secrets/
+!.env.example
+!data/.gitkeep
