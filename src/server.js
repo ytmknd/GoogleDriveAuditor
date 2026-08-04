@@ -5,7 +5,7 @@ import { createRuntime } from './runtime.js';
 const config = loadConfig();
 const runtime = await createRuntime(config);
 const server = runtime.app.listen(config.port, () => {
-  console.log(`Google Drive Audit Console: http://localhost:${config.port}`);
+  console.log(`Google Drive Auditor Console: http://localhost:${config.port}`);
   console.log(`Provider: ${config.provider}; temporary Manager access: ${config.allowTemporaryManagerAccess ? 'enabled' : 'disabled'}`);
 });
 
